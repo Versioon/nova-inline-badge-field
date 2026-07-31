@@ -29,7 +29,7 @@ class NovaInlineBadgeFieldController extends Controller
 
         // Find field in question
         try {
-            $model = $request->model()->find($modelId);
+            $model = $request->model()->withoutGlobalScopes()->find($modelId);
             $resource = new $resourceClass($model);
             if ($lensUri) {
                 $resource = collect($resource->lenses($request))
