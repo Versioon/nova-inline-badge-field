@@ -3,6 +3,7 @@
 namespace Versioon\NovaInlineBadgeField;
 
 use Stringable;
+use InvalidArgumentException;
 use Laravel\Nova\Badge as BadgeComponent;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Http\Requests\NovaRequest;
@@ -59,6 +60,20 @@ class InlineBadge extends Select
     public $types = [];
 
     /**
+     * The text colors (hex or rgb) for each badge type.
+     *
+     * @var array<array-key, string>
+     */
+    public $textColors = [];
+
+    /**
+     * The background colors (hex or rgb) for each badge type.
+     *
+     * @var array<array-key, string>
+     */
+    public $badgeColors = [];
+
+    /**
      * The icons that should be applied to the field's possible values.
      *
      * @var array<array-key, string>
@@ -108,6 +123,56 @@ class InlineBadge extends Select
         $this->types = $types;
 
         return $this;
+    }
+
+    /**
+     * Set the text colors for each badge type, as hex or rgb color strings.
+     *
+     * @param  array<array-key, string>  $textColors
+     * @return $this
+     */
+    public function textColors(array $textColors)
+    {
+        $this->textColors = $this->validateColors($textColors);
+
+        return $this;
+    }
+
+    /**
+     * Set the background colors for each badge type, as hex or rgb color strings.
+     *
+     * @param  array<array-key, string>  $badgeColors
+     * @return $this
+     */
+    public function badgeColors(array $badgeColors)
+    {
+        $this->badgeColors = $this->validateColors($badgeColors);
+
+        return $this;
+    }
+
+    /**
+     * Ensure every given color is a hex or rgb(a) color string.
+     *
+     * @param  array<array-key, string>  $colors
+     * @return array<array-key, string>
+     *
+     * @throws \InvalidArgumentException
+     */
+    protected function validateColors(array $colors): array
+    {
+        foreach ($colors as $type => $color) {
+            $isHex = is_string($color) && preg_match('/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/iD', $color);
+            $isRgb = is_string($color) && preg_match('/^rgba?\(\s*[\d.%]+(?:\s*[,\s\/]\s*[\d.%]+){2,3}\s*\)$/iD', $color);
+
+            if (! $isHex && ! $isRgb) {
+                throw new InvalidArgumentException(
+                    "Invalid color for badge type [{$type}]. Expected a hex (#22c55e) or rgb (rgb(34, 197, 94)) color."
+                );
+            }
+        }
+
+        return $colors;
     }
 
     /**
@@ -211,6 +276,26 @@ class InlineBadge extends Select
     }
 
     /**
+     * Resolve the badge's text color for the given value.
+     */
+    protected function textColorFor(mixed $value): ?string
+    {
+        $mappedValue = $this->map[$value] ?? $value;
+
+        return $this->textColors[$mappedValue] ?? null;
+    }
+
+    /**
+     * Resolve the badge's background color for the given value.
+     */
+    protected function badgeColorFor(mixed $value): ?string
+    {
+        $mappedValue = $this->map[$value] ?? $value;
+
+        return $this->badgeColors[$mappedValue] ?? null;
+    }
+
+    /**
      * Resolve the display icon for the given value.
      */
     protected function iconFor(mixed $value): ?string
@@ -250,7 +335,7 @@ class InlineBadge extends Select
      * Build a lookup of badge presentation keyed by option value, so the
      * front-end can re-render the badge after an inline change.
      *
-     * @return array<string, array{label: \Stringable|string, typeClass: string, icon: string|null}>
+     * @return array<string, array{label: \Stringable|string, typeClass: string, textColor: string|null, badgeColor: string|null, icon: string|null}>
      */
     protected function serializeBadges(): array
     {
@@ -259,6 +344,8 @@ class InlineBadge extends Select
                 (string) $option['value'] => [
                     'label' => $this->resolveLabelFor($option['value']),
                     'typeClass' => $this->badgeClassesFor($option['value']),
+                    'textColor' => $this->textColorFor($option['value']),
+                    'badgeColor' => $this->badgeColorFor($option['value']),
                     'icon' => $this->withIcons ? $this->iconFor($option['value']) : null,
                 ],
             ])
@@ -276,6 +363,8 @@ class InlineBadge extends Select
         return array_merge(parent::jsonSerialize(), [
             'label' => $this->resolveLabelFor($this->value),
             'typeClass' => $this->badgeClassesFor($this->value),
+            'textColor' => $this->textColorFor($this->value),
+            'badgeColor' => $this->badgeColorFor($this->value),
             'icon' => $this->withIcons ? $this->iconFor($this->value) : null,
             'badges' => $this->serializeBadges(),
         ]);

@@ -1,6 +1,6 @@
 <template>
   <div :class="`nova-inline-badge-field text-${field.textAlign}${loading ? ' -loading' : ''}`">
-    <Badge :extra-classes="currentBadge.typeClass">
+    <Badge :extra-classes="currentBadge.typeClass" :style="badgeStyle">
       <template #icon>
         <span v-if="currentBadge.icon" class="mr-1 -ml-1">
           <Icon :name="currentBadge.icon" type="solid" class="inline-block" />
@@ -120,9 +120,18 @@ export default {
         badges[this.currentValueString] || {
           label: this.field.label,
           typeClass: this.field.typeClass,
+          textColor: this.field.textColor,
+          badgeColor: this.field.badgeColor,
           icon: this.field.icon,
         }
       );
+    },
+
+    badgeStyle() {
+      return {
+        color: this.currentBadge.textColor || undefined,
+        backgroundColor: this.currentBadge.badgeColor || undefined,
+      };
     },
 
     placeholder() {

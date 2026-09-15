@@ -64,6 +64,16 @@ InlineBadge::make('Status')
         'published' => 'bg-green-100 text-green-600 dark:bg-green-500 dark:text-green-900',
     ])
 
+    // Or color badge types with hex/rgb values instead of CSS classes.
+    ->textColors([
+        'published' => '#166534',
+        'warning' => 'rgb(146, 64, 14)',
+    ])
+    ->badgeColors([
+        'published' => '#dcfce7',
+        'warning' => 'rgba(254, 243, 199, 0.9)',
+    ])
+
     // Override the label shown on the badge per value...
     ->labels(['published' => 'Live'])
     // ...or resolve it with a callback.
@@ -74,7 +84,9 @@ InlineBadge::make('Status')
     ->icons(['published' => 'check-circle']),
 ```
 
-If a value isn't present in `map()`/`types()`, the badge renders without a color class. Labels fall back to the matching `options()` label, then to the raw value.
+If a value isn't present in `map()`/`types()`, the badge renders without a color class.
+
+`textColors()` and `badgeColors()` are keyed by badge type (the value from `map()`, or the raw value if it isn't mapped) and accept hex (`#rgb`, `#rrggbb`, with optional alpha) or `rgb()`/`rgba()` strings; anything else throws an `InvalidArgumentException`. They're applied as inline styles, so they override colors from the type's CSS classes and apply in both light and dark mode. Labels fall back to the matching `options()` label, then to the raw value.
 
 ## Credits
 
