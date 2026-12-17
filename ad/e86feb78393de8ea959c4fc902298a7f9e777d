@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_456d2f4c3e7767::t_667484c38e1533 14-17
+src/FieldServiceProvider.php
+  s_456d2f4c3e7767::t_e7697fffa4a039 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ade86feb78393de8ea959c4fc902298a7f9e777d",
+  "prompts": {},
+  "sessions": {
+    "s_456d2f4c3e7767": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5970906b-ba84-488e-a936-422330ebe2a3",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Tarvo Reinpalu <tarvo@versioon.ee>"
+    }
+  }
+}
