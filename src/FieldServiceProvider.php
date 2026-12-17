@@ -31,7 +31,7 @@ class FieldServiceProvider extends ServiceProvider
     {
         if ($this->app->routesAreCached()) return;
 
-        Route::middleware(['nova'])->prefix('nova-vendor/nova-inline-badge-field')->group(function () {
+        Route::middleware(['nova:api'])->prefix('nova-vendor/nova-inline-badge-field')->group(function () {
             Route::post('/update/{resource}', [NovaInlineBadgeFieldController::class, 'update']);
         });
     }

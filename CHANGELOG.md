@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `textColors()` and `badgeColors()` for setting per-type badge text and background colors with hex or rgb values.
 
+### Security
+
+- The inline update endpoint now requires a logged-in user with access to Nova. Previously it accepted requests from guests.
+
 ## [1.0.0] - 02.06.2026
 
 Initial release.
